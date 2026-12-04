@@ -27,18 +27,13 @@ export const SITE = {
   contactEmail: "hello@highlightfactory.app",
 };
 
-// Header nav — everything here points back at the main site, since this
-// subdomain is a single app rather than a set of pages.
 // App Store link tagged with this site's campaign (`ct`, max 40 chars), e.g.
 // "wnba-site-nav", so each download button is counted on its own.
 export const appStoreLink = (placement) =>
   `${SITE.appStoreUrl}?pt=${SITE.appStoreProviderToken}&ct=wnba-site-${placement}&mt=8`;
 
-export const NAV_LINKS = [
-  { href: SITE.nbaUrl, label: "NBA Stats" },
-  { href: `${SITE.parentUrl}/blog`, label: "Blog" },
-  { href: `${SITE.parentUrl}/faq`, label: "FAQ" },
-];
+// Right-aligned in the header, followed by the main-site pill button.
+export const NAV_LINKS = [{ href: SITE.nbaUrl, label: "NBA Stats" }];
 
 // Absolute URL helper for canonical + og:url.
 export const abs = (path = "/") =>
