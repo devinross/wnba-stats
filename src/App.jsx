@@ -319,29 +319,31 @@ function TeamBar({ team, teams, teamId, onPick, tab, games, updated, season, sea
         gap: 14,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <TeamBadge team={team} size={50} />
-        <div>
-          {/* Breadcrumb back to the league page (the header logo also goes there). */}
-          <a
-            className="hf-eyebrow"
-            href={leagueHref}
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-              e.preventDefault();
-              onLeague();
-            }}
-            style={{ fontSize: 10, marginBottom: 2, display: "inline-block" }}
-          >
-            ‹ {season ? `${season} ` : ""}WNBA Analytics
-            {season && currentSeason && Number(season) !== Number(currentSeason) ? " · final" : ""}
-          </a>
-          <TeamPicker teams={teams} value={teamId} onChange={onPick} season={season} />
-          <div style={{ fontSize: 12, color: C.MUTE, marginTop: 2 }}>
-            {team.city}
-            {team.city ? " · " : ""}
-            {tab === "team" ? "team performance" : "player performance"}
-            {updated ? ` · updated ${updated}` : ""}
+      <div>
+        {/* Breadcrumb back to the league page (the header logo also goes there). */}
+        <a
+          className="hf-eyebrow"
+          href={leagueHref}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onLeague();
+          }}
+          style={{ fontSize: 10, marginBottom: 8, display: "inline-block" }}
+        >
+          ‹ {season ? `${season} ` : ""}WNBA Analytics
+          {season && currentSeason && Number(season) !== Number(currentSeason) ? " · final" : ""}
+        </a>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <TeamBadge team={team} size={50} />
+          <div>
+            <TeamPicker teams={teams} value={teamId} onChange={onPick} season={season} />
+            <div style={{ fontSize: 12, color: C.MUTE, marginTop: 2 }}>
+              {team.city}
+              {team.city ? " · " : ""}
+              {tab === "team" ? "team performance" : "player performance"}
+              {updated ? ` · updated ${updated}` : ""}
+            </div>
           </div>
         </div>
       </div>
