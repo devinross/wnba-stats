@@ -53,7 +53,6 @@ function TeamPicker({ teams, value, onChange, season }) {
       <h1
         style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, letterSpacing: "-0.02em", lineHeight: 1.1, whiteSpace: "nowrap", margin: 0 }}
       >
-        <span aria-hidden="true">{team.emoji} </span>
         {team.teamName}
         <span className="sr-only">
           {" — "}
