@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { C, FONT_DISPLAY, FONT_BODY } from "./palette";
+import { C, FONT_DISPLAY, FONT_BODY, BOX } from "./palette";
 import {
   BarChart, Bar, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceLine,
@@ -145,9 +145,9 @@ function PlayerLink({ name, href, onGo, label, style }) {
   );
 }
 
-function Section({ title, hint, stale, source, children, style }) {
+function Section({ title, hint, stale, source, children, style, boxed }) {
   return (
-    <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22, ...style }}>
+    <section style={{ marginBottom: boxed ? 22 : 40, ...(boxed && BOX), ...style }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
         <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>{title}</h2>
         {hint && <span style={{ fontSize: 11, color: C.MUTE }}>{hint}</span>}
@@ -552,7 +552,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
 
       <div className="split-2" style={{ display: "grid", gridTemplateColumns: "minmax(260px, 360px) 1fr", gap: 18, marginBottom: 22 }}>
         {/* Team shooting splits */}
-        <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px" }}>
+        <section>
           <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: "0 0 16px" }}>Team shooting</h2>
           <SplitBar label="Field goal %" value={shooting.fgPct} color={C.ACCENT} />
           <SplitBar label="3-point %" value={shooting.tpPct} color={C.BRAND} />
@@ -568,7 +568,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
         </section>
 
         {/* Scoring share */}
-        <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px" }}>
+        <section>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
             <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>Scoring share</h2>
             <span style={{ fontSize: 11, color: C.MUTE }}>% of team points</span>
@@ -602,7 +602,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
       <AssistedShare assists={assists} stale={stale.assists} source={src("assistedShare")} />
 
       {/* Shooting by zone — court map + numbers */}
-      <Section title={`${teamName} shooting by zone`} hint="court shaded vs WNBA average · toggle volume" stale={stale.shotZones} source={src("teamShotZones")}>
+      <Section boxed title={`${teamName} shooting by zone`} hint="court shaded vs WNBA average · toggle volume" stale={stale.shotZones} source={src("teamShotZones")}>
         {shotZones ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 22, alignItems: "start" }}>
             <CourtChart zones={shotZones} league={leagueShotZones} />
@@ -621,7 +621,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
       </Section>
 
       {/* Shot types — how this team's attempts get created, vs the league */}
-      <Section
+      <Section boxed
         title={`${teamName} shot types`}
         hint="how each shot was created · share of attempts vs the league"
         stale={stale.shotTypes}
@@ -647,7 +647,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
       </Section>
 
       {/* Defensive matchups — the roster ranked by closest-defender impact */}
-      <Section
+      <Section boxed
         title={`${teamName} defensive matchups`}
         hint="FG% allowed vs what those shooters normally make · best first"
         source={src("shotDefend")}
@@ -672,7 +672,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
       </Section>
 
       {/* League ranking — selected team vs all WNBA teams */}
-      <Section title={`${teamName} vs the WNBA · net rating`} hint={`points per 100 possessions · plum = ${teamName}`} stale={stale.teamRanks} source={src("teamRanks")}>
+      <Section boxed title={`${teamName} vs the WNBA · net rating`} hint={`points per 100 possessions · plum = ${teamName}`} stale={stale.teamRanks} source={src("teamRanks")}>
         {ranking ? (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 12, marginBottom: 16 }}>
@@ -796,7 +796,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
       />
 
       {/* Advanced player stats */}
-      <Section title="Advanced player profile · usage vs efficiency" hint="dot size = minutes · color = net rating" stale={stale.playerAdv} source={src("playerAdv")}>
+      <Section boxed title="Advanced player profile · usage vs efficiency" hint="dot size = minutes · color = net rating" stale={stale.playerAdv} source={src("playerAdv")}>
         {advScatter.length ? (
           <>
             <ResponsiveContainer width="100%" height={340}>
@@ -848,7 +848,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
       </Section>
 
       {/* Lineups */}
-      <Section title="Most-used lineups" hint="top 8 by minutes · net = points per 100 possessions" stale={stale.lineups} source={src("lineups")}>
+      <Section boxed title="Most-used lineups" hint="top 8 by minutes · net = points per 100 possessions" stale={stale.lineups} source={src("lineups")}>
         {lineups && lineups.length ? (
           lineups.map((l, i) => {
             const w = Math.min(50, (Math.abs(l.net) / maxAbsNet) * 50);
@@ -965,7 +965,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
 
       {/* Shooting profile vs winning — league-wide scatter, shared with the
           league page (src/ShootingWinChart.jsx) */}
-      <Section
+      <Section boxed
         title="Shooting profile vs winning"
         hint={`each dot = a team · plum = ${teamName}`}
         stale={stale.teamZoneWins}

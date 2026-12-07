@@ -589,7 +589,7 @@ export default function SalaryView({ data, teams, season, playerHref, onPickPlay
   return (
     <main className="hf-container" style={{ paddingTop: 22, paddingBottom: 10 }}>
       <SourceRef source={sourceFor("salaries", { season })} section={`${season} salaries`} />
-      <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+      <section style={{ marginBottom: 40 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
           <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>Filter the league</h2>
           {active && (
@@ -668,7 +668,7 @@ export default function SalaryView({ data, teams, season, playerHref, onPickPlay
         </div>
       </section>
 
-      <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+      <section style={{ marginBottom: 40 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
           <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>
             {season} salaries
@@ -868,7 +868,7 @@ export default function SalaryView({ data, teams, season, playerHref, onPickPlay
         </p>
       </section>
 
-      <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+      <section style={{ marginBottom: 40 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
           <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>Production vs salary</h2>
           <span style={{ fontSize: 11, color: C.MUTE }}>follows the filters above</span>
@@ -876,7 +876,7 @@ export default function SalaryView({ data, teams, season, playerHref, onPickPlay
         <ValueScatter rows={filtered} />
       </section>
 
-      <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+      <section style={{ marginBottom: 40 }}>
         <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: "0 0 6px" }}>
           How the scores work
         </h2>

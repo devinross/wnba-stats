@@ -91,7 +91,7 @@ export function MetricButton({ active, onClick, children }) {
 // One dot per team, drawn like the league page's "Offense vs defense" scatter:
 // the team's emoji on a card-colored disc with its abbr underneath. The
 // selected team (if any) gets a plum ring and label so it stays findable.
-const renderWinDot = (props) => {
+export const renderWinDot = (props) => {
   const { cx, cy, payload } = props;
   if (cx == null || cy == null) return null;
   const sel = payload.isSelected;

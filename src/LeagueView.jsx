@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { C, FONT_DISPLAY } from "./palette";
+import { C, FONT_DISPLAY, BOX } from "./palette";
 import {
   ScatterChart, Scatter, XAxis, YAxis, ZAxis, CartesianGrid,
   Tooltip, ReferenceLine, ResponsiveContainer,
 } from "recharts";
 import TeamBadge from "./TeamBadge.jsx";
 import ShootingWinChart from "./ShootingWinChart.jsx";
+import FactorWinChart from "./FactorWinChart.jsx";
 import StaleNote from "./StaleNote.jsx";
 import { SourceRef } from "./PageSources.jsx";
 import { sourceFor } from "./sources.js";
@@ -62,9 +63,9 @@ function tipTime(tip) {
 // `label` is what the section is called in the page's source list. It defaults
 // to the title, and is only worth passing when the title isn't a plain string
 // or isn't stable — the scoreboard's, for one, is the day you're looking at.
-function Section({ title, label, hint, stale, source, children, style }) {
+function Section({ title, label, hint, stale, source, children, style, boxed }) {
   return (
-    <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22, ...style }}>
+    <section style={{ marginBottom: boxed ? 22 : 40, ...(boxed && BOX), ...style }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
         <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>{title}</h2>
         {hint && <span style={{ fontSize: 11, color: C.MUTE }}>{hint}</span>}
@@ -98,9 +99,11 @@ function TeamLink({ team, href, onGo, children, style }) {
 
 // ----- today's games --------------------------------------------------------
 
-// One matchup: away over home, the way a scoreboard reads. Scheduled games show
-// the tip-off in the visitor's local time; finished ones show the score with the
-// winner carrying the weight.
+// One matchup, laid out like the Highlight Factory app's GameRow (minus the
+// city line): team names on
+// the outer edges over big mono scores, the two badges overlapping in the
+// middle, the tip-off / result and broadcast underneath. Away on the left, home
+// on the right. Scheduled games show the tip-off in the visitor's local time.
 function GameCard({ game, byId, recordOf, teamHref, onGo }) {
   const away = byId.get(game.away);
   const home = byId.get(game.home);
@@ -109,66 +112,69 @@ function GameCard({ game, byId, recordOf, teamHref, onGo }) {
   const played = game.status !== 1 && game.homeScore != null && game.awayScore != null;
   const live = game.status === 2;
   const winner = !played ? null : game.homeScore > game.awayScore ? game.home : game.away;
+  const status = live ? "Live" : played ? "Final" : tipTime(game.tip) || "TBD";
 
-  const side = (team, score) => {
+  const side = (team, score, align) => {
     const rec = recordOf(team.id);
-    const won = winner === team.id;
-    const lost = played && !won;
+    const lost = played && winner !== team.id;
     return (
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <TeamLink team={team} href={teamHref(team)} onGo={onGo} style={{ flex: 1, minWidth: 0 }}>
-          <TeamBadge team={team} size={30} />
-          <span style={{ minWidth: 0 }}>
-            <span style={{ fontWeight: won ? 700 : 600, fontSize: 14, color: lost ? C.MUTE : C.TXT, whiteSpace: "nowrap" }}>
-              {team.teamName}
-            </span>
-            {rec && (
-              <span style={{ fontSize: 11, color: C.MUTE, marginLeft: 6, whiteSpace: "nowrap" }}>
-                {rec.w}-{rec.l}
-              </span>
-            )}
-          </span>
-        </TeamLink>
+      <TeamLink
+        team={team}
+        href={teamHref(team)}
+        onGo={onGo}
+        style={{ display: "block", minWidth: 0, textAlign: align }}
+      >
+        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 12, lineHeight: 1.2, color: C.MUTE, display: "grid", gap: 1 }}>
+          <div style={{ ...nameFit(cardName(team)), color: C.TXT }}>{cardName(team)}</div>
+          {rec && <div style={{ ...clip, fontSize: 11 }}>{rec.w}-{rec.l}</div>}
+        </div>
         {played && (
-          <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 18, color: lost ? C.MUTE : C.TXT }}>
+          <div
+            style={{
+              fontFamily: FONT_DISPLAY, fontSize: 28, fontWeight: 500, lineHeight: 1.1,
+              color: lost ? C.MUTE : C.TXT, marginTop: 2,
+            }}
+          >
             {score}
-          </span>
+          </div>
         )}
-      </div>
+      </TeamLink>
     );
   };
 
   return (
     <div
       style={{
-        background: C.PANEL_2,
+        background: C.PANEL,
         border: `1px solid ${C.LINE}`,
-        borderRadius: 14,
-        padding: "12px 14px",
-        display: "grid",
-        gap: 10,
-        minWidth: 250,
+        borderRadius: 20,
+        padding: "14px 16px 12px",
+        minWidth: 0,
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-        <span
-          style={{
-            fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 11, letterSpacing: 1,
-            textTransform: "uppercase", color: live ? C.LOSS_FG : played ? C.MUTE : C.BRAND,
-          }}
-        >
-          {live ? "Live" : played ? "Final" : tipTime(game.tip) || "TBD"}
-        </span>
-        {game.tv && <span style={{ fontSize: 11, color: C.MUTE, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 120 }}>{game.tv}</span>}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: played ? "end" : "center", gap: 4 }}>
+        {side(away, game.awayScore, "left")}
+        <div style={{ display: "flex", paddingBottom: 2 }}>
+          <TeamBadge team={away} size={36} style={{ zIndex: 1 }} />
+          <TeamBadge team={home} size={36} style={{ marginLeft: -10 }} />
+        </div>
+        {side(home, game.homeScore, "right")}
       </div>
-      {side(away, game.awayScore)}
-      {side(home, game.homeScore)}
-      <div style={{ fontSize: 11, color: C.MUTE, borderTop: `1px solid ${C.LINE}`, paddingTop: 7 }}>
-        at {home.city || home.teamName}
+      <div style={{ textAlign: "center", marginTop: 8, fontSize: 11, fontWeight: 500, color: C.MUTE }}>
+        <div style={{ fontFamily: FONT_DISPLAY, color: live ? C.LOSS_FG : played ? C.MUTE : C.BRAND }}>{status}</div>
+        <div>{[`at ${home.city || home.teamName}`, game.tv].filter(Boolean).join(" • ")}</div>
       </div>
     </div>
   );
 }
+
+const clip = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+
+// The team name has the least room on a compact card, so it stays on one line:
+// a multi-word name keeps its last word ("Trail Blazers" -> "Blazers"), and a
+// single long word ("Timberwolves") steps down a size.
+const cardName = (team) => (team.teamName || "").trim().split(/\s+/).pop();
+const nameFit = (name = "") => ({ ...clip, fontSize: name.length > 10 ? 10 : undefined });
 
 // The slate, with a day stepper. Opens on today when the league is playing
 // today, and on the next day with games when it isn't — a WNBA week has dark
@@ -824,6 +830,7 @@ export default function LeagueView({
   leaders = null,
   teamRanks = null,
   teamZoneWins = [],
+  teamFactorWins = [],
   teamHref,
   playerHref,
   onPickTeam,
@@ -950,7 +957,7 @@ export default function LeagueView({
       )}
 
       {landscape.length > 0 && (
-        <Section
+        <Section boxed
           title="Offense vs defense"
           hint={<>each team by its two ratings · up and to the right is better<TrendsLink href={trendsHref} onGo={onTool} /></>}
           stale={stale.teamRanks}
@@ -990,13 +997,24 @@ export default function LeagueView({
       )}
 
       {teamZoneWins.length > 0 && (
-        <Section
+        <Section boxed
           title="Shooting profile vs winning"
           hint={<>each dot = a team<TrendsLink href={trendsHref} onGo={onTool} /></>}
           stale={stale.teamZoneWins}
           source={src("teamZoneWins")}
         >
           <ShootingWinChart teamZoneWins={teamZoneWins} teams={teams} />
+        </Section>
+      )}
+
+      {teamFactorWins.length > 0 && (
+        <Section boxed
+          title="Four factors vs winning"
+          hint="each dot = a team"
+          stale={stale.teamFactorWins}
+          source={src("teamFactorWins")}
+        >
+          <FactorWinChart teamFactorWins={teamFactorWins} teams={teams} />
         </Section>
       )}
 

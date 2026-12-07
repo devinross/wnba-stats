@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { C, FONT_DISPLAY } from "./palette";
+import { C, FONT_DISPLAY, BOX } from "./palette";
 import {
   ScatterChart, Scatter, XAxis, YAxis, ZAxis, CartesianGrid,
   Tooltip, ReferenceLine, ResponsiveContainer, BarChart, Bar, Cell,
@@ -51,9 +51,9 @@ function niceAxis(values, pad = 0) {
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
-function Section({ title, hint, source, children }) {
+function Section({ title, hint, source, children, boxed }) {
   return (
-    <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+    <section style={{ marginBottom: boxed ? 22 : 40, ...(boxed && BOX) }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
         <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>{title}</h2>
         {hint && <span style={{ fontSize: 11, color: C.MUTE }}>{hint}</span>}
@@ -478,7 +478,7 @@ export default function TrendsView({ leagues = [], currentSeason }) {
         </div>
       </div>
 
-      <Section
+      <Section boxed
         title="Shooting profile vs winning"
         hint={`each dot = one team in one season · ${seasons[0]}–${seasons[seasons.length - 1]}`}
         source={src("teamZoneWins")}
@@ -486,7 +486,7 @@ export default function TrendsView({ leagues = [], currentSeason }) {
         <ShootingTrends entities={colored} seasons={seasons} colorOf={colorOf} follow={follow} onFollow={toggleFollow} relative={relative} />
       </Section>
 
-      <Section
+      <Section boxed
         title="Offense vs defense"
         hint="each dot = one team in one season · up and to the right is better"
         source={src("teamRanks")}

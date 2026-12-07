@@ -1744,7 +1744,7 @@ async function updateIndex(dir, payload) {
 // Datasets that would render as "unavailable" — nothing fetched and nothing to
 // carry over. Zero means the season is complete and --repair can skip it.
 function countMissing(payload) {
-  const LEAGUE_KEYS = ["teamRanks", "teamProfiles", "leagueShotZones", "leagueShotTypes", "positionShotZones", "positionShotTypes", "teamZoneWins"];
+  const LEAGUE_KEYS = ["teamRanks", "teamProfiles", "leagueShotZones", "leagueShotTypes", "positionShotZones", "positionShotTypes", "teamZoneWins", "teamFactorWins"];
   // `rotation` is deliberately not here. It fills in over several nights rather
   // than in one run (see the rotations section), and the seasons before it was
   // added have none at all — counting it would mark every season permanently
@@ -2212,6 +2212,25 @@ async function fetchSeason(season, { outDir, final, nth, of, rotations = true, r
       };
     })
     .filter((t) => t.zones);
+
+  // League-wide win% + the four factors per team (own and opponent's), for the
+  // "four factors vs winning" scatter on the home page. Same rows the team
+  // pages already carry, gathered here so the home page needn't load every file.
+  const teamFactorWins = teamIds
+    .map((tid) => {
+      const ff = fourFactorsByTeam.get(tid);
+      if (!ff) return null;
+      const rec = recordByTeam.get(tid) || { w: 0, l: 0 };
+      const gp = rec.w + rec.l;
+      return {
+        teamId: tid,
+        abbr: abbrById.get(tid) || lastName(nameById.get(tid) || "").slice(0, 3).toUpperCase(),
+        winPct: gp > 0 ? Math.round((rec.w / gp) * 1000) / 10 : 0,
+        team: ff.team,
+        opp: ff.opp,
+      };
+    })
+    .filter(Boolean);
 
   // Player position by id (from each team's roster), used to build per-position
   // zone baselines (guards vs forwards) so a player's shot profile is compared
@@ -2776,14 +2795,14 @@ async function fetchSeason(season, { outDir, final, nth, of, rotations = true, r
     : null;
 
   // Back-fill the rest of the league-wide sets (the ranking was done above).
-  Object.assign(league, { standings, leaders, scoreboard, playoffs, teamProfiles, leagueShotZones, leagueShotTypes, positionShotZones, positionShotTypes, teamZoneWins });
+  Object.assign(league, { standings, leaders, scoreboard, playoffs, teamProfiles, leagueShotZones, leagueShotTypes, positionShotZones, positionShotTypes, teamZoneWins, teamFactorWins });
   Object.assign(
     leagueStale,
     carryOver(
       league,
       prev,
       [
-        "teamProfiles", "leagueShotZones", "leagueShotTypes", "positionShotZones", "positionShotTypes", "teamZoneWins", "leaders",
+        "teamProfiles", "leagueShotZones", "leagueShotTypes", "positionShotZones", "positionShotTypes", "teamZoneWins", "teamFactorWins", "leaders",
         // A completed season has no slate to show, so an empty scoreboard is the
         // right answer there rather than something to back-fill.
         ...(final ? [] : ["scoreboard", "playoffs"]),
@@ -2799,6 +2818,7 @@ async function fetchSeason(season, { outDir, final, nth, of, rotations = true, r
           positionShotZones: errLeague.playerShotZones,
           positionShotTypes: errLeague.shotTypes,
           teamZoneWins: errLeague.teamShotZones,
+          teamFactorWins: errLeague.factors,
           leaders: playerLogErr,
           scoreboard: scheduleErr,
           playoffs: scheduleErr,

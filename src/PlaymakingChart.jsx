@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { C, FONT_DISPLAY, FONT_BODY } from "./palette";
+import { C, FONT_DISPLAY, FONT_BODY, BOX } from "./palette";
 import StaleNote from "./StaleNote.jsx";
 import { SourceRef } from "./PageSources.jsx";
 import {
@@ -124,7 +124,7 @@ export default function PlaymakingChart({ roster, stale, source }) {
   );
 
   const shell = (children) => (
-    <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+    <section style={{ ...BOX, marginBottom: 22 }}>
       {header}
       <StaleNote stale={stale} />
       {children}

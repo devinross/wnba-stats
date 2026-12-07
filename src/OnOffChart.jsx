@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { C, FONT_DISPLAY, FONT_BODY } from "./palette";
+import { C, FONT_DISPLAY, FONT_BODY, BOX } from "./palette";
 import StaleNote from "./StaleNote.jsx";
 import { SourceRef } from "./PageSources.jsx";
 import {
@@ -60,7 +60,7 @@ export default function OnOffChart({ onOff, selectedName, stale, source }) {
 
   if (!data.length) {
     return (
-      <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+      <section style={{ ...BOX, marginBottom: 22 }}>
         <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: "0 0 6px" }}>On/off impact</h2>
         <p style={{ color: C.MUTE, fontSize: 13, margin: 0 }}>
           On/off ratings weren't returned (the advanced endpoint may be unavailable from this host).
@@ -91,7 +91,7 @@ export default function OnOffChart({ onOff, selectedName, stale, source }) {
   };
 
   return (
-    <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+    <section style={{ ...BOX, marginBottom: 22 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 4 }}>
         <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>On/off impact · per 100 possessions</h2>
         <span style={{ fontSize: 11, color: C.MUTE }}>dot size = minutes · top-right = helps both ends</span>

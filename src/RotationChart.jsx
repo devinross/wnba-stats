@@ -24,7 +24,7 @@
 // ---------------------------------------------------------------------------
 
 import React, { useMemo, useState } from "react";
-import { C, FONT_DISPLAY, FONT_BODY } from "./palette";
+import { C, FONT_DISPLAY, FONT_BODY, BOX } from "./palette";
 import { MetricButton } from "./ShootingWinChart.jsx";
 import StaleNote from "./StaleNote.jsx";
 import { SourceRef } from "./PageSources.jsx";
@@ -328,13 +328,7 @@ export default function RotationChart({ rotation, stale, source, selectedName, o
   );
 }
 
-const panel = {
-  background: C.PANEL,
-  border: `1px solid ${C.LINE}`,
-  borderRadius: 16,
-  padding: "18px 20px",
-  marginBottom: 22,
-};
+const panel = { ...BOX, marginBottom: 22 };
 const heading = { fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: "0 0 6px" };
 const th = {
   padding: "6px 8px",

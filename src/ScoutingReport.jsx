@@ -9,12 +9,9 @@ export default function ScoutingReport({ text, style }) {
     <section
       aria-label="Scouting report"
       style={{
-        background: C.PANEL,
-        border: `1px solid ${C.LINE}`,
         borderLeft: `3px solid ${C.BRAND}`,
-        borderRadius: 16,
-        padding: "16px 20px 18px",
-        marginBottom: 24,
+        padding: "2px 0 2px 16px",
+        marginBottom: 40,
         ...style,
       }}
     >

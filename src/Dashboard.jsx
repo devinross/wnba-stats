@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { C, FONT_DISPLAY } from "./palette";
+import { C, FONT_DISPLAY, BOX } from "./palette";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine, Area, AreaChart,
@@ -187,7 +187,7 @@ export default function Dashboard({ games, roster, sel, setSel, leagueShotZones 
           </div>
 
           <div className="split-2" style={{ display: "grid", gridTemplateColumns: "minmax(260px, 340px) 1fr", gap: 18, marginBottom: 22 }}>
-            <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px" }}>
+            <section>
               <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: "0 0 16px" }}>Shooting splits</h3>
               <SplitBar label="Field goal %" value={agg.fgPct} color={C.ACCENT} />
               <SplitBar label="3-point %" value={agg.tpPct} color={C.BRAND} />
@@ -202,7 +202,7 @@ export default function Dashboard({ games, roster, sel, setSel, leagueShotZones 
               <SourceRef source={seasonSource} section="Shooting splits" />
             </section>
 
-            <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px" }}>
+            <section>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                 <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>Points by game</h3>
                 <span style={{ fontSize: 11, color: C.MUTE }}>dashed = season avg</span>
@@ -229,7 +229,7 @@ export default function Dashboard({ games, roster, sel, setSel, leagueShotZones 
             </section>
           </div>
 
-          <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+          <section style={{ ...BOX, marginBottom: 22 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
               <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>Shooting by zone</h3>
               <span style={{ fontSize: 11, color: C.MUTE }}>
@@ -249,7 +249,7 @@ export default function Dashboard({ games, roster, sel, setSel, leagueShotZones 
             <SourceRef source={zoneSource} section="Shooting by zone" />
           </section>
 
-          <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+          <section style={{ ...BOX, marginBottom: 22 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
               <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>Shot types</h3>
               <span style={{ fontSize: 11, color: C.MUTE }}>
@@ -281,7 +281,7 @@ export default function Dashboard({ games, roster, sel, setSel, leagueShotZones 
             <SourceRef source={typeSource} section="Shot types" />
           </section>
 
-          <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+          <section style={{ ...BOX, marginBottom: 22 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
               <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>Defensive matchups</h3>
               <span style={{ fontSize: 11, color: C.MUTE }}>as the closest defender</span>
@@ -303,7 +303,7 @@ export default function Dashboard({ games, roster, sel, setSel, leagueShotZones 
             <SourceRef source={defendSource} section="Defensive matchups" />
           </section>
 
-          <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+          <section style={{ ...BOX, marginBottom: 22 }}>
             <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: "0 0 8px" }}>True shooting % trend</h3>
             <ResponsiveContainer width="100%" height={180}>
               <LineChart data={trend} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
@@ -320,7 +320,7 @@ export default function Dashboard({ games, roster, sel, setSel, leagueShotZones 
             <SourceRef source={logSource} section="True shooting % trend" />
           </section>
 
-          <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px" }}>
+          <section>
             <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: "0 0 14px" }}>Game log</h3>
             <div className="scroll-x" style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, minWidth: 640 }}>

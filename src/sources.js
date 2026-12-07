@@ -104,6 +104,12 @@ const SOURCES = {
     formula: "Win% is from the team game log; zone accuracy is ours, plotted against it.",
   }),
 
+  teamFactorWins: ({ season }) => ({
+    label: "Teams · Four Factors",
+    url: `${STATS_HOST}/teams/four-factors/?${qs({ ...SEASON(season), PerMode: "Totals" })}`,
+    formula: "Win% is from the team game log; each factor is plotted against it as published.",
+  }),
+
   // --- per team ----------------------------------------------------------
   games: ({ season, teamId }) => ({
     label: "Team · Box Scores",

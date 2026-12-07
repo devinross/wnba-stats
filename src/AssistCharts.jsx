@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { C, FONT_DISPLAY, FONT_BODY } from "./palette";
+import { C, FONT_DISPLAY, FONT_BODY, BOX } from "./palette";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, Legend, ResponsiveContainer,
@@ -58,7 +58,7 @@ function Coverage({ assists, children }) {
 
 function Shell({ title, hint, stale, source, children }) {
   return (
-    <section style={{ background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 }}>
+    <section style={{ ...BOX, marginBottom: 22 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 4 }}>
         <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 15, margin: 0 }}>{title}</h2>
         {hint && <span style={{ fontSize: 11, color: C.MUTE }}>{hint}</span>}

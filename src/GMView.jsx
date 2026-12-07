@@ -579,7 +579,7 @@ export default function GMView({ data, teams, season, playerHref, onPickPlayer }
   }, [profile, leagueProfile, playTypes]);
 
   const over = payroll > cap;
-  const panel = { background: C.PANEL, border: `1px solid ${C.LINE}`, borderRadius: 16, padding: "18px 20px", marginBottom: 22 };
+  const panel = { marginBottom: 40 };
   const control = {
     appearance: "none", WebkitAppearance: "none", font: "inherit", fontSize: 13,
     color: C.TXT, background: C.PANEL, border: `1px solid ${C.LINE}`,

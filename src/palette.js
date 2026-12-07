@@ -62,3 +62,13 @@ export const C = {
 export const FONT_DISPLAY = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
 export const FONT_BODY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+// The bordered card a chart sits in. Most page sections are bare now — just a
+// heading over content — but the charts keep a frame so the plot area reads as
+// one object.
+export const BOX = {
+  background: C.PANEL,
+  border: `1px solid ${C.LINE}`,
+  borderRadius: 16,
+  padding: "18px 20px",
+};
