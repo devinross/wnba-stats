@@ -65,7 +65,7 @@ function distinct(a, b) {
  * picked passer — is the kit's other color when it reads apart, else a chart
  * color that does.
  */
-function bubbleColors(team) {
+export function bubbleColors(team) {
   const usable = teamColors(team).filter((c) => {
     const v = hsb(c);
     return v.s >= 0.2 && v.b >= 0.25;
@@ -75,11 +75,11 @@ function bubbleColors(team) {
   return { main, accent };
 }
 /** Black or white, whichever reads on a solid bubble. */
-function ink(hex) {
+export function ink(hex) {
   const [r, g, b] = hexRgb(hex);
   return 0.299 * r + 0.587 * g + 0.114 * b > 0.6 ? "#000" : "#fff";
 }
-function withAlpha(hex, a) {
+export function withAlpha(hex, a) {
   const [r, g, b] = hexRgb(hex).map((v) => Math.round(v * 255));
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 }
@@ -217,18 +217,24 @@ function integrate(world, web, dt, selected, reduceMotion) {
     b.x += b.vx * dt; b.y += b.vy * dt;
   }
 
-  // Collisions: mass by area; the passer at the center is immovable.
+  resolveCollisions(bodies, selected);
+  resolveWalls(bodies, world.w, world.h);
+}
+
+/** Circle-circle collisions, mass by area; a `pinned` body (the passer at the center) is immovable. */
+export function resolveCollisions(bodies, pinned = null) {
   const restitution = 0.3;
   for (let i = 0; i < bodies.length; i++) {
     for (let j = i + 1; j < bodies.length; j++) {
       const a = bodies[i], b = bodies[j];
+      if (a.r <= 0.5 || b.r <= 0.5) continue;
       const dx = b.x - a.x, dy = b.y - a.y;
       const dist = Math.max(Math.hypot(dx, dy), 0.001);
       const overlap = a.r + b.r - dist;
       if (overlap <= 0) continue;
       const nx = dx / dist, ny = dy / dist;
-      const mi = a.id === selected ? 1e12 : a.r * a.r;
-      const mj = b.id === selected ? 1e12 : b.r * b.r;
+      const mi = a.id === pinned ? 1e12 : a.r * a.r;
+      const mj = b.id === pinned ? 1e12 : b.r * b.r;
       const si = mj / (mi + mj), sj = mi / (mi + mj);
       a.x -= nx * overlap * si; a.y -= ny * overlap * si;
       b.x += nx * overlap * sj; b.y += ny * overlap * sj;
@@ -239,13 +245,15 @@ function integrate(world, web, dt, selected, reduceMotion) {
       b.vx += imp * sj * nx; b.vy += imp * sj * ny;
     }
   }
+}
 
-  // Walls.
+/** Keeps every body inside the box, bouncing a little off the walls. */
+export function resolveWalls(bodies, w, h) {
   const bounce = 0.35;
   for (const b of bodies) {
     if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * bounce; }
-    else if (b.x > world.w - b.r) { b.x = world.w - b.r; b.vx = -Math.abs(b.vx) * bounce; }
-    if (b.y > world.h - b.r) { b.y = world.h - b.r; b.vy = -Math.abs(b.vy) * bounce; }
+    else if (b.x > w - b.r) { b.x = w - b.r; b.vx = -Math.abs(b.vx) * bounce; }
+    if (b.y > h - b.r) { b.y = h - b.r; b.vy = -Math.abs(b.vy) * bounce; }
     else if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * bounce; }
   }
 }

@@ -1505,7 +1505,7 @@ const dietMinAssists = (games) => Math.max(8, Math.round(games * 0.5));
  * as a person instead of a number.
  */
 function aggregateAssists(byGame, ctx, teamIds, orderByTeam, names) {
-  const blank = () => ({ pairs: new Map(), split: new Map(), given: new Map(), diet: new Map(), scorers: new Map(), games: new Set() });
+  const blank = () => ({ pairs: new Map(), split: new Map(), given: new Map(), buckets: new Map(), diet: new Map(), scorers: new Map(), games: new Set() });
   const perTeam = new Map(teamIds.map((id) => [id, blank()]));
   // The join is the load-bearing assumption of this whole section, so it counts
   // itself rather than dropping misses quietly. A match rate that starts sliding
@@ -1543,6 +1543,7 @@ function aggregateAssists(byGame, ctx, teamIds, orderByTeam, names) {
       const d = t.diet.get(assister) || { ast: 0, buckets: new Map() };
       d.ast++;
       d.buckets.set(hit.bucket, (d.buckets.get(hit.bucket) || 0) + 1);
+      t.buckets.set(hit.bucket, (t.buckets.get(hit.bucket) || 0) + 1);
       t.diet.set(assister, d);
     }
   }
@@ -1610,6 +1611,9 @@ function aggregateAssists(byGame, ctx, teamIds, orderByTeam, names) {
       minAssists: dietMinAssists(t.games.size),
       network,
       web,
+      // Every assist on the team by the shot it became — the team-wide view of
+      // "what each pass creates", which `diet` (playmakers over a cutoff) can't sum to.
+      teamBuckets: [...t.buckets].sort((a, b) => b[1] - a[1]),
       diet,
       scorers,
     });

@@ -598,7 +598,7 @@ export default function TeamView({ games, roster, onOff, fourFactors, teamRanks,
       {/* What the passing actually produced — needs play-by-play, which fills
           in over several nights, so each of these states its own coverage. */}
       <AssistNetwork assists={assists} roster={roster} team={teams.find((t) => t.id === teamId)} stale={stale.assists} source={src("assistNetwork")} />
-      <AssistDiet assists={assists} stale={stale.assists} source={src("assistDiet")} />
+      <AssistDiet assists={assists} team={teams.find((t) => t.id === teamId)} stale={stale.assists} source={src("assistDiet")} />
       <AssistedShare assists={assists} stale={stale.assists} source={src("assistedShare")} />
 
       {/* Shooting by zone — court map + numbers */}

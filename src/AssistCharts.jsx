@@ -7,6 +7,7 @@ import {
 import StaleNote from "./StaleNote.jsx";
 import { SourceRef } from "./PageSources.jsx";
 import AssistBubbles from "./AssistBubbles.jsx";
+import PassBubbles from "./PassBubbles.jsx";
 
 // ---------------------------------------------------------------------------
 // What a pass produced — the three things play-by-play can say that a box score
@@ -115,114 +116,29 @@ export function AssistNetwork({ assists, roster, team, stale, source }) {
   );
 }
 
-// ===== 2. the assist diet ==================================================
-// The ten shot-type buckets the rest of the site uses are too fine to stack —
-// past four or five segments a stacked bar stops being readable, and several of
-// the buckets differ by a distinction that doesn't matter to the passer. These
-// four are the ones a pass actually chooses between.
-//
-// `cut` stays on its own rather than folding into the rim group because it is
-// the one bucket the feed labels itself, and it's the closest thing this data
-// has to a roll man — see the shot-type note in scripts/fetch-data.mjs.
-const DIET_GROUPS = [
-  ["threes", "Threes", ["spot3", "pull3"], "#6155F5"],
-  ["cuts", "Cuts", ["cut"], "#00C3D0"],
-  ["rim", "Rim", ["rim", "drive", "putback"], "#B0507E"],
-  ["mid", "Mid-range", ["spot2", "pull2", "float", "post"], "#3A1136"],
-  // Not folded into a neighbour: a label the feed adds later should be visibly
-  // uncategorised rather than quietly inflating one of the real groups.
-  ["other", "Other", ["other"], "#C7C7CC"],
-];
-const GROUP_OF = new Map();
-for (const [key, , buckets] of DIET_GROUPS) for (const b of buckets) GROUP_OF.set(b, key);
+// ===== 2. what each pass creates ===========================================
+// The app's Shot Types pile (see PassBubbles.jsx), over the shots at the end
+// of an assist: what the team's passing turns into, and — picking a playmaker —
+// that player's slice of it.
 
-function DietTooltip({ active, payload }) {
-  if (!active || !payload || !payload.length) return null;
-  const d = payload[0].payload;
+export function AssistDiet({ assists, team, stale, source }) {
+  const diet = (assists && assists.diet) || [];
+  const teamBuckets = assists && assists.teamBuckets;
+  const has = (teamBuckets && teamBuckets.length) || diet.length;
   return (
-    <div style={{ background: C.PANEL_2, border: `1px solid ${C.LINE}`, borderRadius: 10, padding: "10px 12px", fontSize: 12, minWidth: 180 }}>
-      <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, color: C.BRAND, marginBottom: 6 }}>{d.name}</div>
-      {DIET_GROUPS.map(([key, label, , color]) =>
-        d[key] ? (
-          <div key={key} style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
-            <span style={{ color: C.MUTE }}>
-              <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 2, background: color, marginRight: 6 }} />
-              {label}
-            </span>
-            <span style={{ color: C.TXT, fontWeight: 700 }}>{d[key]}% · {d[`${key}_n`]}</span>
-          </div>
-        ) : null
-      )}
-      <div style={{ color: C.MUTE, marginTop: 6, fontSize: 11 }}>{d.ast} assists in all</div>
-    </div>
-  );
-}
-
-export function AssistDiet({ assists, stale, source }) {
-  const data = useMemo(() => {
-    const diet = (assists && assists.diet) || [];
-    return diet.map((p) => {
-      const counts = Object.fromEntries(DIET_GROUPS.map(([k]) => [k, 0]));
-      for (const b of p.buckets) {
-        const g = GROUP_OF.get(b.t) || "other";
-        counts[g] += b.n;
-      }
-      const row = { name: p.name, label: lastName(p.name), ast: p.ast };
-      for (const [key] of DIET_GROUPS) {
-        row[`${key}_n`] = counts[key];
-        row[key] = p.ast ? Math.round((counts[key] / p.ast) * 1000) / 10 : 0;
-      }
-      return row;
-    });
-  }, [assists]);
-
-  return (
-    <Shell title="What each pass creates" hint="share of that player's assists" stale={stale} source={source}>
-      {!data.length ? (
+    <Shell title="What each pass creates" hint="bubble size = share of team assists" stale={stale} source={source}>
+      {!has ? (
         <Waiting
-          what="The breakdown of what each playmaker creates"
+          what="The breakdown of what each pass creates"
           assists={assists}
-          needs={`nobody has the ${(assists && assists.minAssists) || 8} assists it takes to read a shot mix from`}
+          needs="no assisted basket has been charted yet"
         />
       ) : (
         <>
           <Coverage assists={assists}>
-            For everyone with at least {(assists && assists.minAssists) || 8} assists on record,
-            the kind of shot at the end of them. A guard whose passes mostly become threes is running a different offense
-            from one whose passes mostly become cuts.
+            The kind of shot at the end of every assist. Pick a playmaker to see their share of it.
           </Coverage>
-          <ResponsiveContainer width="100%" height={Math.max(200, data.length * 46 + 60)}>
-            <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, bottom: 20, left: 4 }}>
-              <CartesianGrid stroke={C.LINE} strokeDasharray="3 3" horizontal={false} />
-              <XAxis
-                type="number" domain={[0, 100]} unit="%"
-                tick={{ fill: C.MUTE, fontSize: 11 }} stroke={C.LINE}
-                label={{ value: "share of her assists", position: "bottom", offset: 0, fill: C.MUTE, fontSize: 12 }}
-              />
-              <YAxis
-                type="category" dataKey="label" width={92} interval={0}
-                tick={{ fill: C.TXT, fontSize: 12, fontFamily: FONT_BODY }} stroke={C.LINE}
-              />
-              <Tooltip content={<DietTooltip />} cursor={{ fill: C.HOVER_FILL }} />
-              <Legend
-                verticalAlign="top" align="right" height={26} iconType="circle" iconSize={9}
-                wrapperStyle={{ fontSize: 12 }}
-                formatter={(v) => {
-                  const row = DIET_GROUPS.find(([k]) => k === v);
-                  return <span style={{ color: C.MUTE }}>{row ? row[1] : v}</span>;
-                }}
-              />
-              {DIET_GROUPS.map(([key, , , color]) => (
-                <Bar
-                  key={key} dataKey={key} stackId="diet" fill={color} barSize={18}
-                  isAnimationActive={false}
-                  // A hairline of surface between segments so two dark
-                  // neighbours don't read as one bar.
-                  stroke={C.PANEL} strokeWidth={1}
-                />
-              ))}
-            </BarChart>
-          </ResponsiveContainer>
+          <PassBubbles teamBuckets={teamBuckets} diet={diet} team={team} />
         </>
       )}
     </Shell>
