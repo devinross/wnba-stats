@@ -1474,6 +1474,7 @@ function shapeAssistContext(json) {
     byEvent.set(`${row[H.GAME_ID]}:${row[H.GAME_EVENT_ID]}`, {
       team: row[H.TEAM_ID],
       bucket: classifyShot(action, row[H.SHOT_TYPE]),
+      three: /3PT/i.test(String(row[H.SHOT_TYPE] || "")),
     });
   }
   return byEvent;
@@ -1504,7 +1505,7 @@ const dietMinAssists = (games) => Math.max(8, Math.round(games * 0.5));
  * as a person instead of a number.
  */
 function aggregateAssists(byGame, ctx, teamIds, orderByTeam, names) {
-  const blank = () => ({ pairs: new Map(), diet: new Map(), scorers: new Map(), games: new Set() });
+  const blank = () => ({ pairs: new Map(), split: new Map(), given: new Map(), diet: new Map(), scorers: new Map(), games: new Set() });
   const perTeam = new Map(teamIds.map((id) => [id, blank()]));
   // The join is the load-bearing assumption of this whole section, so it counts
   // itself rather than dropping misses quietly. A match rate that starts sliding
@@ -1533,6 +1534,11 @@ function aggregateAssists(byGame, ctx, teamIds, orderByTeam, names) {
 
       const key = `${assister}:${scorer}`;
       t.pairs.set(key, (t.pairs.get(key) || 0) + 1);
+      // The same pair split by what the basket was worth, for the bubble web.
+      const sp = t.split.get(key) || [0, 0];
+      sp[hit.three ? 1 : 0]++;
+      t.split.set(key, sp);
+      t.given.set(assister, (t.given.get(assister) || 0) + 1);
 
       const d = t.diet.get(assister) || { ast: 0, buckets: new Map() };
       d.ast++;
@@ -1578,6 +1584,23 @@ function aggregateAssists(byGame, ctx, teamIds, orderByTeam, names) {
       }))
       .sort((a, b) => b.made - a.made);
 
+    // The assist web: every passer and every pair, unfiltered, each pair split
+    // into twos and threes — what the team page's bubble chart lays out (the
+    // passer's teammates sit around them by that shot mix). Compact tuples:
+    // players [id, name, assists given], links [from, to, twos, threes].
+    // Finishers who never assisted are players too (a 0), so they get a bubble.
+    for (const key of t.split.keys()) {
+      const to = Number(key.split(":")[1]);
+      if (!t.given.has(to)) t.given.set(to, 0);
+    }
+    const web = {
+      players: [...t.given].sort((a, b) => b[1] - a[1]).map(([id, ast]) => [id, nameOf(id), ast]),
+      links: [...t.split].map(([key, [twos, threes]]) => {
+        const [from, to] = key.split(":").map(Number);
+        return [from, to, twos, threes];
+      }),
+    };
+
     out.set(teamId, {
       games: t.games.size,
       scheduled,
@@ -1586,6 +1609,7 @@ function aggregateAssists(byGame, ctx, teamIds, orderByTeam, names) {
       minPair: networkMinPair(t.games.size),
       minAssists: dietMinAssists(t.games.size),
       network,
+      web,
       diet,
       scorers,
     });

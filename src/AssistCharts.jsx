@@ -6,6 +6,7 @@ import {
 } from "recharts";
 import StaleNote from "./StaleNote.jsx";
 import { SourceRef } from "./PageSources.jsx";
+import AssistBubbles from "./AssistBubbles.jsx";
 
 // ---------------------------------------------------------------------------
 // What a pass produced — the three things play-by-play can say that a box score
@@ -24,17 +25,6 @@ import { SourceRef } from "./PageSources.jsx";
 // ---------------------------------------------------------------------------
 
 const lastName = (name) => String(name).trim().split(" ").pop();
-
-// The matrix shades one hue from light to dark, which needs the brand colour as
-// channels rather than a hex string. Read from the token so the ramp follows the
-// palette instead of drifting from it.
-function rgbOf(hex) {
-  const h = String(hex).replace("#", "");
-  const v = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
-  const int = parseInt(v, 16);
-  return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
-}
-const BRAND_RGB = rgbOf(C.BRAND).join(", ");
 
 /** "6 of 36 games" — the honest denominator under every chart on this page. */
 function Coverage({ assists, children }) {
@@ -94,93 +84,31 @@ function Waiting({ what, assists, needs }) {
 }
 
 // ===== 1. the assist network ===============================================
-// A matrix rather than a ranked list: the interesting thing about an offense's
-// passing isn't its single most common pair, it's the shape — one hub feeding
-// everyone, two guards feeding each other, or a flat spread with no engine.
-// A list hides that shape; a grid is the shape.
+// The app's bubble web (see AssistBubbles.jsx): who carries the passing, and —
+// picking a passer — who they feed and with what kind of shot.
 
-export function AssistNetwork({ assists, stale, source }) {
-  const grid = useMemo(() => {
-    const pairs = (assists && assists.network) || [];
-    if (!pairs.length) return null;
-    const passTotal = new Map();
-    const recvTotal = new Map();
-    for (const p of pairs) {
-      passTotal.set(p.from, (passTotal.get(p.from) || 0) + p.n);
-      recvTotal.set(p.to, (recvTotal.get(p.to) || 0) + p.n);
-    }
-    const nameById = new Map();
-    for (const p of pairs) { nameById.set(p.from, p.fromName); nameById.set(p.to, p.toName); }
-    const rows = [...passTotal].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-    const cols = [...recvTotal].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-    const cell = new Map(pairs.map((p) => [`${p.from}:${p.to}`, p.n]));
-    const max = Math.max(...pairs.map((p) => p.n));
-    return { rows, cols, cell, max, nameById, passTotal };
-  }, [assists]);
-
+export function AssistNetwork({ assists, roster, team, stale, source }) {
+  const web = assists && assists.web;
   return (
-    <Shell title="Assist network · who sets up whom" hint="darker = more assists" stale={stale} source={source}>
-      {!grid ? (
+    <Shell title="Assist network · who sets up whom" hint="bubble size = assists · pick a passer" stale={stale} source={source}>
+      {assists && assists.games > 0 && !web ? (
+        // Play-by-play on disk from before the web was added to the nightly
+        // build: the next refresh writes it.
+        <p style={{ color: C.MUTE, fontSize: 13, margin: "6px 0 0", lineHeight: 1.5 }}>
+          The assist network fills in with the next nightly data refresh.
+        </p>
+      ) : !web || !web.players || !web.players.length ? (
         <Waiting
           what="The assist network"
           assists={assists}
-          needs={`no pair has connected the ${(assists && assists.minPair) || 2} times it takes to show`}
+          needs="no assisted basket has been charted yet"
         />
       ) : (
         <>
           <Coverage assists={assists}>
-            Every pair that connected at least {(assists && assists.minPair) || 2} times: the row
-            passes, the column finishes.
+            Every assisted basket, by who passed and who finished.
           </Coverage>
-          <div className="scroll-x" style={{ overflowX: "auto" }}>
-            <table style={{ borderCollapse: "separate", borderSpacing: 2, fontSize: 12 }}>
-              <thead>
-                <tr>
-                  <th style={{ position: "sticky", left: 0, background: C.PANEL, textAlign: "right", padding: "0 8px 6px 0", fontWeight: 600, color: C.MUTE }}>
-                    passer ↓ / finisher →
-                  </th>
-                  {grid.cols.map((id) => (
-                    <th key={id} style={{ padding: "0 0 6px", fontWeight: 600, color: C.MUTE, fontSize: 11, minWidth: 46 }}>
-                      {lastName(grid.nameById.get(id) || "")}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {grid.rows.map((from) => (
-                  <tr key={from}>
-                    <th style={{ position: "sticky", left: 0, background: C.PANEL, textAlign: "right", padding: "0 8px 0 0", fontWeight: 700, whiteSpace: "nowrap" }}>
-                      {lastName(grid.nameById.get(from) || "")}
-                    </th>
-                    {grid.cols.map((to) => {
-                      const n = grid.cell.get(`${from}:${to}`) || 0;
-                      // One hue, light to dark — this is a magnitude, not a set
-                      // of categories. The floor keeps a single assist visible
-                      // against the empty cells around it.
-                      const weight = n ? 0.15 + 0.85 * (n / grid.max) : 0;
-                      return (
-                        <td
-                          key={to}
-                          title={n ? `${grid.nameById.get(from)} → ${grid.nameById.get(to)}: ${n} assists` : undefined}
-                          style={{
-                            textAlign: "center",
-                            padding: "7px 6px",
-                            borderRadius: 5,
-                            background: n ? `rgba(${BRAND_RGB}, ${weight})` : C.PANEL_2,
-                            color: n ? (weight > 0.55 ? C.ON_BRAND : C.TXT) : "transparent",
-                            fontFamily: FONT_DISPLAY,
-                            fontWeight: 700,
-                          }}
-                        >
-                          {n || "·"}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AssistBubbles web={web} roster={roster} team={team} />
         </>
       )}
     </Shell>
