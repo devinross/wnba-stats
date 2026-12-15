@@ -124,15 +124,15 @@ function GameCard({ game, byId, recordOf, teamHref, onGo }) {
         onGo={onGo}
         style={{ display: "block", minWidth: 0, textAlign: align }}
       >
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 12, lineHeight: 1.2, color: C.MUTE, display: "grid", gap: 1 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 15, lineHeight: 1.25, color: C.MUTE, display: "grid", gap: 2 }}>
           <div style={{ ...nameFit(cardName(team)), color: C.TXT }}>{cardName(team)}</div>
-          {rec && <div style={{ ...clip, fontSize: 11 }}>{rec.w}-{rec.l}</div>}
+          {rec && <div style={{ ...clip, fontSize: 12 }}>{rec.w}-{rec.l}</div>}
         </div>
         {played && (
           <div
             style={{
-              fontFamily: FONT_DISPLAY, fontSize: 28, fontWeight: 500, lineHeight: 1.1,
-              color: lost ? C.MUTE : C.TXT, marginTop: 2,
+              fontFamily: FONT_DISPLAY, fontSize: 34, fontWeight: 500, lineHeight: 1.1,
+              color: lost ? C.MUTE : C.TXT, marginTop: 4,
             }}
           >
             {score}
@@ -147,20 +147,20 @@ function GameCard({ game, byId, recordOf, teamHref, onGo }) {
       style={{
         background: C.PANEL,
         border: `1px solid ${C.LINE}`,
-        borderRadius: 20,
-        padding: "14px 16px 12px",
+        borderRadius: 24,
+        padding: "18px 20px 16px",
         minWidth: 0,
       }}
     >
-      <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: played ? "end" : "center", gap: 4 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", alignItems: played ? "end" : "center", gap: 10 }}>
         {side(away, game.awayScore, "left")}
         <div style={{ display: "flex", paddingBottom: 2 }}>
-          <TeamBadge team={away} size={36} style={{ zIndex: 1 }} />
-          <TeamBadge team={home} size={36} style={{ marginLeft: -10 }} />
+          <TeamBadge team={away} size={48} style={{ zIndex: 1 }} />
+          <TeamBadge team={home} size={48} style={{ marginLeft: -12 }} />
         </div>
         {side(home, game.homeScore, "right")}
       </div>
-      <div style={{ textAlign: "center", marginTop: 8, fontSize: 11, fontWeight: 500, color: C.MUTE }}>
+      <div style={{ textAlign: "center", marginTop: 12, fontSize: 13, fontWeight: 500, color: C.MUTE }}>
         <div style={{ fontFamily: FONT_DISPLAY, color: live ? C.LOSS_FG : played ? C.MUTE : C.BRAND }}>{status}</div>
         <div>{[`at ${home.city || home.teamName}`, game.tv].filter(Boolean).join(" • ")}</div>
       </div>
@@ -170,11 +170,14 @@ function GameCard({ game, byId, recordOf, teamHref, onGo }) {
 
 const clip = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 
-// The team name has the least room on a compact card, so it stays on one line:
-// a multi-word name keeps its last word ("Trail Blazers" -> "Blazers"), and a
-// single long word ("Timberwolves") steps down a size.
+// The team name has the least room on the card: a multi-word name keeps its
+// last word ("Trail Blazers" -> "Blazers"), and a single long word
+// ("Timberwolves") steps down a size. It wraps rather than being cut off.
 const cardName = (team) => (team.teamName || "").trim().split(/\s+/).pop();
-const nameFit = (name = "") => ({ ...clip, fontSize: name.length > 10 ? 10 : undefined });
+const nameFit = (name = "") => ({
+  whiteSpace: "normal", overflowWrap: "break-word", textWrap: "balance",
+  fontSize: name.length > 10 ? 13 : undefined,
+});
 
 // The slate, with a day stepper. Opens on today when the league is playing
 // today, and on the next day with games when it isn't — a WNBA week has dark
@@ -241,8 +244,8 @@ function Scoreboard({ scoreboard, byId, recordOf, teamHref, onGo, stale, source 
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
-            gap: 12,
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 330px), 1fr))",
+            gap: 16,
           }}
         >
           {games.map((g) => (
